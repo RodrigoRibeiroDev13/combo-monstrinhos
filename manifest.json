@@ -1,0 +1,16 @@
+{
+  "name": "Combo Monstrinhos",
+  "short_name": "Monstrinhos",
+  "description": "Um jogo estilo match-3 e RPG tático com 1000 fases.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1c2f7a",
+  "theme_color": "#ff8a5c",
+  "icons": [
+    {
+      "src": "combo_monstrinhos.ico",
+      "sizes": "512x512",
+      "type": "image/x-icon"
+    }
+  ]
+}
