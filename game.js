@@ -27,31 +27,19 @@ const BI = ["Deserto", "Universo", "Praia", "Montanha", "Selva", "Vulcão", "Gel
       AD = ["Dourado", "Sombrio", "Cristalino", "Tempestuoso", "Místico", "Selvagem"],
       sn = s => BI[s % 12] + " " + AD[(s / 12 | 0) % 6];
 
-// 9 sprites enviados na pasta sprites/ (01 = Ovelhinha até 09 = Cogumelo)
-const SPRITE_FILES = [
-  "sprite_01.png",
-  "sprite_02.png",
-  "sprite_03.png",
-  "sprite_04.png",
-  "sprite_05.png",
-  "sprite_06.png",
-  "sprite_07.png",
-  "sprite_08.png",
-  "sprite_09.png"
-];
+// Grade 6x4 do catálogo (24 criaturas base) + carregamento automático de sprite_01.png .. sprite_300.png
+const CATALOG_GRID_COLS = 6;
+const CATALOG_GRID_ROWS = 4;
+const MAX_SPRITES = 300;
 
-const SPRITES = SPRITE_FILES.map((fn, idx) => {
+const SPRITES = Array.from({ length: MAX_SPRITES }, (_, idx) => {
+  const num = String(idx + 1).padStart(2, "0");
   const img = new Image();
   img.ready = false;
   img.onload = () => { img.ready = true; };
-  img.onerror = () => {
-    if (!img._fallbackTried) {
-      img._fallbackTried = true;
-      img.src = "Grade de Criaturas Pixeladas.png";
-    }
-  };
-  img.src = "sprites/" + fn;
-  img.gridIndex = idx;
+  img.onerror = () => { img.ready = false; };
+  img.src = `sprites/sprite_${num}.png`;
+  img.spriteIndex = idx;
   return img;
 });
 
@@ -104,7 +92,7 @@ const M = Array.from({ length: 300 }, (_, idx) => {
   const cycle = (idx / 24) | 0;
   const [bName, bHp, bAtk, bSpd, bCol1, bCol2, tags, bEvo] = BASE_24[baseIdx];
   if (cycle === 0) {
-    return [bName, bHp, bAtk, bSpd, bCol1, bCol2, tags, bEvo, baseIdx];
+    return [bName, bHp, bAtk, bSpd, bCol1, bCol2, tags, bEvo, idx];
   }
   const p = PREFIXES[cycle % PREFIXES.length];
   const s = cycle % 2 === 1 ? SUFFIXES[(cycle + baseIdx) % SUFFIXES.length] : "";
@@ -114,58 +102,62 @@ const M = Array.from({ length: 300 }, (_, idx) => {
   const hp = 4 + (idx % 12) + ((cycle / 2) | 0);
   const atk = 3 + ((idx * 3) % 6) + ((cycle / 3) | 0);
   const spd = 1 + ((idx * 5) % 3);
-  return [name, hp, atk, spd, c1, c2, tags, evo, baseIdx];
+  return [name, hp, atk, spd, c1, c2, tags, evo, idx];
 });
 
 function drawSpriteImage(ctx, px, py, sc, sil, evoLv, spriteIdx) {
-  const len = SPRITES.length;
-  if (!len || !ctx) return false;
-  const idx = ((spriteIdx ?? 0) % len + len) % len;
-  const sp = SPRITES[idx];
+  if (!ctx) return false;
+  const rawIdx = Math.max(0, Number(spriteIdx) || 0);
+  const baseIdx = rawIdx % 24;
+  const variantOffset = Math.floor(rawIdx / 24);
   const size = 44;
+
+  const col = baseIdx % CATALOG_GRID_COLS;
+  const row = Math.floor(baseIdx / CATALOG_GRID_COLS);
+
+  const exactSprite = SPRITES[rawIdx];
+  const hasExact = exactSprite && exactSprite.ready && exactSprite.complete && exactSprite.naturalWidth > 0;
+  const hasSheet = SHEET_FALLBACK.ready && SHEET_FALLBACK.complete && SHEET_FALLBACK.naturalWidth > 0;
+
+  if (!hasExact && !hasSheet) return false;
 
   ctx.save();
   ctx.translate(px, py);
   ctx.scale(sc, sc);
 
-  let drew = false;
-  if (sp && sp.ready && sp.complete && sp.naturalWidth > 0) {
-    if (sp._fallbackTried && SHEET_FALLBACK.ready && SHEET_FALLBACK.naturalWidth > 0) {
-      const col = idx % 6, row = (idx / 6) | 0;
-      const sw = SHEET_FALLBACK.naturalWidth / 6, sh = SHEET_FALLBACK.naturalHeight / 4;
-      ctx.drawImage(SHEET_FALLBACK, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
-      drew = true;
-    } else if (!sp._fallbackTried) {
-      ctx.drawImage(sp, -size / 2, -size / 2, size, size);
-      drew = true;
-    }
-  } else if (SHEET_FALLBACK.ready && SHEET_FALLBACK.naturalWidth > 0) {
-    const col = idx % 6, row = (idx / 6) | 0;
-    const sw = SHEET_FALLBACK.naturalWidth / 6, sh = SHEET_FALLBACK.naturalHeight / 4;
-    ctx.drawImage(SHEET_FALLBACK, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
-    drew = true;
+  if (!sil && !hasExact && variantOffset > 0) {
+    const hue = (variantOffset * 47) % 360;
+    const sat = 100 + ((variantOffset * 15) % 45);
+    const bri = 92 + ((variantOffset * 7) % 20);
+    ctx.filter = `hue-rotate(${hue}deg) saturate(${sat}%) brightness(${bri}%)`;
   }
 
-  if (drew) {
-    if (sil) {
-      ctx.globalAlpha = 0.35;
-      ctx.fillStyle = "#2a2f3d";
-      ctx.fillRect(-size / 2, -size / 2, size, size);
-    } else if (evoLv >= 2) {
-      ctx.save();
-      ctx.strokeStyle = "#ffd23b";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 0.48, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
+  if (hasExact) {
+    ctx.drawImage(exactSprite, -size / 2, -size / 2, size, size);
+  } else {
+    const sw = SHEET_FALLBACK.naturalWidth / CATALOG_GRID_COLS;
+    const sh = SHEET_FALLBACK.naturalHeight / CATALOG_GRID_ROWS;
+    ctx.drawImage(SHEET_FALLBACK, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
+  }
+
+  ctx.filter = "none";
+
+  if (sil) {
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = "#2a2f3d";
+    ctx.fillRect(-size / 2, -size / 2, size, size);
+  } else if (evoLv >= 2) {
+    ctx.save();
+    ctx.strokeStyle = "#ffd23b";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.48, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
-    return true;
   }
 
   ctx.restore();
-  return false;
+  return true;
 }
 
 function dm(x, m, px, py, s, sil, evoLv) {
