@@ -1,24 +1,198 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Combo Monstrinhos</title>
-  
-  <!-- Configurações PWA e Ícones -->
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/x-icon" href="combo_monstrinhos.ico">
-  <link rel="apple-touch-icon" href="icon-512.png">
-  <meta name="theme-color" content="#1c2f7a">
-  
-  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --bg-top: #141c3a;
+      --bg-bot: #271b4a;
+      --card: rgba(20, 24, 46, 0.88);
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #ffd23b;
+      --btn: #3a57d8;
+      --btn-hover: #4d6cf2;
+      --text: #f7f8fc;
+      --muted: #b7c0d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, var(--bg-top), var(--bg-bot));
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 480px;
+      max-height: 800px;
+      aspect-ratio: 480 / 800;
+      background: #12172e;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    #pz {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    #c {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    #ui {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 18px 16px 28px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    p {
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+
+    .m {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .b {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--btn);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 4px 4px 4px 0;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .b:hover:not(:disabled) {
+      background: var(--btn-hover);
+    }
+
+    .b:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .b:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mc {
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tag {
+      display: inline-block;
+      margin: 3px 0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255, 210, 59, 0.16);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    #ts {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #tc {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #tt {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px 20px;
+      margin: 0 18px;
+      border-radius: 18px;
+      background: rgba(16, 20, 42, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    #tt h1 {
+      font-size: 36px;
+      color: var(--accent);
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    #tt p {
+      color: var(--text);
+      font-size: 14px;
+      max-width: 300px;
+      margin: 0 auto 16px;
+    }
+  </style>
 </head>
 <body>
   <div id="app">
-    <div id="ui"></div>
-    <div id="pz" style="display:none;">
-      <canvas id="c"></canvas>
+    <div id="pz">
+      <canvas id="c" width="480" height="800"></canvas>
     </div>
+    <div id="ui"></div>
   </div>
   <script src="game.js"></script>
 </body>
