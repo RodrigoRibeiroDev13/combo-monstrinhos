@@ -18,32 +18,17 @@ const BI = ["Deserto", "Universo", "Praia", "Montanha", "Selva", "Vulcão", "Gel
       AD = ["Dourado", "Sombrio", "Cristalino", "Tempestuoso", "Místico", "Selvagem"],
       sn = s => BI[s % 12] + " " + AD[(s / 12 | 0) % 6];
 
-// 24 sprites conceituais do catálogo em anexo
+// 9 sprites enviados na pasta sprites/ (01 = Ovelhinha até 09 = Cogumelo)
 const SPRITE_FILES = [
-  "01_ovelhinha_lunar.png",
-  "02_broto_saltitante.png",
-  "03_raposa_vulcânica.png",
-  "04_lontrinha_azul.png",
-  "05_lebre_elétrica.png",
-  "06_raposa_glacial.png",
-  "07_javali_rochoso.png",
-  "08_gato_espectral.png",
-  "09_cogumelo_guardião.png",
-  "10_dragão_das_marés.png",
-  "11_fada_flor_de_luz.png",
-  "12_lobo_da_noite.png",
-  "13_pinguim_real.png",
-  "14_alpaca_algodão.png",
-  "15_flor_andarilha.png",
-  "16_fênix_rubra.png",
-  "17_espírito_das_nuvens.png",
-  "18_tartaruga_de_cristal.png",
-  "19_serpente_do_oceano.png",
-  "20_morcego_carmesim.png",
-  "21_carneirinho_nevado.png",
-  "22_ave_solar.png",
-  "23_dinossauro_jardim.png",
-  "24_wyvern_crepuscular.png"
+  "sprite_01.png",
+  "sprite_02.png",
+  "sprite_03.png",
+  "sprite_04.png",
+  "sprite_05.png",
+  "sprite_06.png",
+  "sprite_07.png",
+  "sprite_08.png",
+  "sprite_09.png"
 ];
 
 const SPRITES = SPRITE_FILES.map((fn, idx) => {
@@ -123,52 +108,54 @@ const M = Array.from({ length: 300 }, (_, idx) => {
   return [name, hp, atk, spd, c1, c2, tags, evo, baseIdx];
 });
 
-function drawSpriteImage(x, y, s, sil, evoLv, spriteIdx) {
-  const idx = ((spriteIdx ?? 0) % 24 + 24) % 24;
+function drawSpriteImage(ctx, px, py, sc, sil, evoLv, spriteIdx) {
+  const len = SPRITES.length;
+  if (!len) return false;
+  const idx = ((spriteIdx ?? 0) % len + len) % len;
   const sp = SPRITES[idx];
   const size = 44;
 
-  x.save();
-  x.translate(y, s);
-  const sc = sil;
-  x.scale(sc, sc);
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.scale(sc, sc);
 
   let drew = false;
   if (sp && sp.ready && sp.complete && sp.naturalWidth > 0) {
     if (sp._fallbackTried && SHEET_FALLBACK.ready) {
       const col = idx % 6, row = (idx / 6) | 0;
       const sw = SHEET_FALLBACK.naturalWidth / 6, sh = SHEET_FALLBACK.naturalHeight / 4;
-      x.drawImage(SHEET_FALLBACK, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
+      ctx.drawImage(SHEET_FALLBACK, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
       drew = true;
     } else if (!sp._fallbackTried) {
-      x.drawImage(sp, -size / 2, -size / 2, size, size);
+      ctx.drawImage(sp, -size / 2, -size / 2, size, size);
       drew = true;
     }
   } else if (SHEET_FALLBACK.ready && SHEET_FALLBACK.naturalWidth > 0) {
     const col = idx % 6, row = (idx / 6) | 0;
     const sw = SHEET_FALLBACK.naturalWidth / 6, sh = SHEET_FALLBACK.naturalHeight / 4;
-    x.drawImage(SHEET_FALLBACK, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
+    ctx.drawImage(SHEET_FALLBACK, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
     drew = true;
   }
 
   if (drew) {
-    if (evoLv) {
-      x.globalAlpha = 0.25;
-      x.fillStyle = "#2a2f3d";
-      x.fillRect(-size / 2, -size / 2, size, size);
-    } else if ((evoLv === 0 ? 0 : (arguments[4] >= 2))) {
-      x.save();
-      x.strokeStyle = "#ffd23b";
-      x.lineWidth = 2.2;
-      x.beginPath();
-      x.arc(0, 0, size * 0.48, 0, Math.PI * 2);
-      x.stroke();
-      x.restore();
+    if (sil) {
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = "#2a2f3d";
+      ctx.fillRect(-size / 2, -size / 2, size, size);
+    } else if (evoLv >= 2) {
+      ctx.save();
+      ctx.strokeStyle = "#ffd23b";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.48, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
-    x.restore();
+    ctx.restore();
     return true;
   }
-  x.restore();
+
+  ctx.restore();
   return false;
 }
 
@@ -322,7 +309,7 @@ function title() {
   const tc = $("#tc");
   if (!tc) return;
   const x = tc.getContext("2d"),
-        fl = [0, 2, 3, 4, 5, 10, 15, 23].map((i, k) => ({ i, x: 55 + k % 4 * 123, y: (k < 4 ? 120 : 610) + k * 8, p: k * 1.3 })),
+        fl = [0, 2, 3, 4, 5, 6, 7, 8].map((i, k) => ({ i, x: 55 + k % 4 * 123, y: (k < 4 ? 120 : 610) + k * 8, p: k * 1.3 })),
         rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
   (function f(t) {
@@ -701,7 +688,6 @@ function expandSpecialDestructions(initialSet) {
     const cx = BX + k * CS + CS / 2, cy = BY + r * CS + CS / 2;
 
     if (cell.sp === "fish") {
-      // Escolhe um alvo não marcado, preferindo o elemento fraco do inimigo
       const candidates = [];
       for (let rr = 0; rr < R; rr++) {
         for (let kk = 0; kk < C; kk++) {
@@ -718,7 +704,6 @@ function expandSpecialDestructions(initialSet) {
       addBeam(cx, cy, txPx, tyPx, "#4be37a");
       tx(txPx, tyPx - 14, "🐟", "#8fe1ff");
 
-      // O Peixe estoura o alvo e uma cruz adjacente (cima, baixo, esq, dir)
       const blastCoords = [
         [target.rr, target.kk],
         [target.rr - 1, target.kk],
@@ -760,7 +745,6 @@ function swp(r, k, r2, k2) {
   G.sel = null;
   const a = G.g[r][k], b = G.g[r2][k2];
 
-  // Troca envolvendo Prisma: ativa imediatamente o efeito de 5 em linha
   if (a.sp === "prism" || b.sp === "prism") {
     sw(r, k, r2, k2);
     G.pr = [r, k, r2, k2];
@@ -1254,3 +1238,10 @@ function loop(t) {
 
 requestAnimationFrame(loop);
 title();
+```[cite: 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]
+
+### Lembrete rápido antes de subir
+* Salve esse código como `game.js` na raiz do projeto (ou confira se o seu `index.html` carrega `game.js`)[cite: 60].
+* Garanta que dentro da pasta `sprites/` existam os arquivos `sprite_01.png` até `sprite_09.png` na ordem que vimos[cite: 60, 61, 62, 63, 64, 65, 66, 67, 68, 69].
+
+Quer que eu te ajude com algum passo para abrir no navegador ou enviar para o GitHub?
