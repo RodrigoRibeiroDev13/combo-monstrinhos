@@ -1,13 +1,22 @@
 const $ = s => document.querySelector(s),
       cv = $("#c"),
-      c = cv.getContext("2d"),
+      c = cv ? cv.getContext("2d") : null,
       W = 480,
       H = 800,
       U = $("#ui"),
       PZ = $("#pz");
 
-cv.width = W;
-cv.height = H;
+if (cv) {
+  cv.width = W;
+  cv.height = H;
+}
+
+const esc = v => String(v ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&#39;");
 
 const EL = ["Fogo", "Raio", "Água", "Terra", "Planta"],
       EC = ["#ff5a3c", "#ffd23b", "#3a9bff", "#b8864f", "#46c964"],
@@ -110,7 +119,7 @@ const M = Array.from({ length: 300 }, (_, idx) => {
 
 function drawSpriteImage(ctx, px, py, sc, sil, evoLv, spriteIdx) {
   const len = SPRITES.length;
-  if (!len) return false;
+  if (!len || !ctx) return false;
   const idx = ((spriteIdx ?? 0) % len + len) % len;
   const sp = SPRITES[idx];
   const size = 44;
@@ -121,7 +130,7 @@ function drawSpriteImage(ctx, px, py, sc, sil, evoLv, spriteIdx) {
 
   let drew = false;
   if (sp && sp.ready && sp.complete && sp.naturalWidth > 0) {
-    if (sp._fallbackTried && SHEET_FALLBACK.ready) {
+    if (sp._fallbackTried && SHEET_FALLBACK.ready && SHEET_FALLBACK.naturalWidth > 0) {
       const col = idx % 6, row = (idx / 6) | 0;
       const sw = SHEET_FALLBACK.naturalWidth / 6, sh = SHEET_FALLBACK.naturalHeight / 4;
       ctx.drawImage(SHEET_FALLBACK, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
@@ -160,6 +169,7 @@ function drawSpriteImage(ctx, px, py, sc, sil, evoLv, spriteIdx) {
 }
 
 function dm(x, m, px, py, s, sil, evoLv) {
+  if (!x) return;
   const spriteIdx = m[8] !== undefined ? m[8] : 0;
   if (drawSpriteImage(x, px, py, s, sil, evoLv, spriteIdx)) return;
 
@@ -280,9 +290,18 @@ const R = 8,
 
 let S = def(), G = null, tsOn = 0;
 try {
-  S = Object.assign(def(), JSON.parse(localStorage.getItem(K)) || {});
-  if (!S.xp) S.xp = { 0: 0 };
-  if (!S.items) S.items = { evoStone: 0 };
+  const raw = JSON.parse(localStorage.getItem(K) || "{}");
+  S = Object.assign(def(), raw);
+  if (!Array.isArray(S.own) || !S.own.length) S.own = [0];
+  S.own = [...new Set(S.own.filter(n => Number.isInteger(n) && n >= 0 && n < M.length))];
+  if (!S.own.length) S.own = [0];
+  if (!Array.isArray(S.team) || !S.team.length) S.team = [S.own[0]];
+  S.team = S.team.filter(n => S.own.includes(n)).slice(0, 3);
+  if (!S.team.length) S.team = [S.own[0]];
+  if (!S.xp || typeof S.xp !== "object") S.xp = { 0: 0 };
+  if (!S.items || typeof S.items !== "object") S.items = { evoStone: 0 };
+  S.coins = Math.max(0, Number(S.coins) || 0);
+  S.max = Math.max(1, Math.min(1000, Number(S.max) || 1));
 } catch (e) {}
 
 const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} },
@@ -291,8 +310,9 @@ const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (
       cb = () => 1 + S.own.length * .01;
 
 function show(h) {
+  if (!U) return;
   tsOn = 0;
-  PZ.style.display = "none";
+  if (PZ) PZ.style.display = "none";
   U.innerHTML = h;
   U.style.padding = "";
   U.style.display = "block";
@@ -304,7 +324,7 @@ function title() {
   if (G) G.on = 0;
   G = null;
   show(`<div id=ts><canvas id=tc width=480 height=720></canvas><div id=tt><h1>Combo<br>Monstrinhos</h1><p>Combine peças, crie Peixes & Prismas de 5 e vença 1000 fases</p><button class=b id=go onclick=menu()>▶ Toque para começar</button></div></div>`);
-  U.style.padding = "0";
+  if (U) U.style.padding = "0";
   tsOn = 1;
   const tc = $("#tc");
   if (!tc) return;
@@ -351,14 +371,25 @@ function exportSave() {
 }
 
 function importSave(event) {
-  const file = event.target.files[0];
+  const file = event.target.files && event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (parsed && typeof parsed.coins === 'number' && Array.isArray(parsed.own)) {
-        S = Object.assign(def(), parsed);
+        const merged = Object.assign(def(), parsed);
+        merged.own = [...new Set(merged.own.filter(n => Number.isInteger(n) && n >= 0 && n < M.length))];
+        if (!merged.own.length) merged.own = [0];
+        merged.team = Array.isArray(merged.team)
+          ? merged.team.filter(n => merged.own.includes(n)).slice(0, 3)
+          : [merged.own[0]];
+        if (!merged.team.length) merged.team = [merged.own[0]];
+        merged.xp = merged.xp && typeof merged.xp === "object" ? merged.xp : { 0: 0 };
+        merged.items = merged.items && typeof merged.items === "object" ? merged.items : { evoStone: 0 };
+        merged.coins = Math.max(0, Math.floor(merged.coins));
+        merged.max = Math.max(1, Math.min(1000, Math.floor(merged.max) || 1));
+        S = merged;
         save();
         alert("Save carregado com sucesso!");
         menu();
@@ -386,7 +417,7 @@ function reset(b) {
 function lv(p) {
   if (p === undefined) p = (S.max - 1) / 15 | 0;
   p = Math.max(0, Math.min(66, p));
-  let h = `<h2>Cenário ${p + 1}/67</h2><h3>${sn(p)}</h3>`;
+  let h = `<h2>Cenário ${p + 1}/67</h2><h3>${esc(sn(p))}</h3>`;
   for (let i = 1; i <= 15; i++) {
     const L = p * 15 + i;
     if (L > 1000) break;
@@ -415,14 +446,14 @@ function buyItem(itemKey, cost) {
 
 function dex(sc) {
   show(`<h2>📖 Inventário & Monstrinhos (${S.own.length}/300)</h2>
-   <p class=m>Equipe ativa (até 3): ${S.team.map(i => {
-     const m = M[i], lvl = S.xp[i] >= 100 ? 2 : 1;
+   <p class=m>Equipe ativa (até 3): ${esc(S.team.map(i => {
+     const m = M[i], lvl = (S.xp[i] || 0) >= 100 ? 2 : 1;
      return (lvl >= 2 ? m[7] : m[0]) + " ⭐";
-   }).join(", ")}<br>💎 Pedras de Evolução disponíveis: ${S.items.evoStone || 0}<br>Bônus de coleção: +${S.own.length}% de dano.</p>
+   }).join(", "))}<br>💎 Pedras de Evolução disponíveis: ${S.items.evoStone || 0}<br>Bônus de coleção: +${S.own.length}% de dano.</p>
    ${M.map((m, i) => {
      const ok = S.max >= ul(i), ow = S.own.includes(i), it = S.team.includes(i);
      const xp = S.xp[i] || 0, lvl = xp >= 100 ? 2 : 1;
-     const nameToShow = lvl >= 2 ? m[7] : m[0];
+     const nameToShow = esc(lvl >= 2 ? m[7] : m[0]);
      return `<div class=card><canvas class=mc data-i=${i} width=80 height=80></canvas><div style="flex:1">
        <b>#${i + 1} ${nameToShow}</b> ${it ? "⭐" : ""}<br>
        <span class=tag>${ow ? (lvl >= 2 ? "✨ Evoluído (Nível 2)" : "Desbloqueado (Nível 1)") : "Liberado para compra"}</span><br>
@@ -434,19 +465,21 @@ function dex(sc) {
     const i = +k.dataset.i, xp = S.xp[i] || 0, lvl = xp >= 100 ? 2 : 1;
     dm(k.getContext("2d"), M[i], 40, 44, 1.45, S.max < ul(i), lvl);
   });
-  U.scrollTop = sc || 0;
+  if (U) U.scrollTop = sc || 0;
 }
 
 function evolve(i) {
-  if ((S.items.evoStone || 0) > 0) {
+  const lvl = (S.xp[i] || 0) >= 100 ? 2 : 1;
+  if (lvl < 2 && S.own.includes(i) && (S.items.evoStone || 0) > 0) {
     S.items.evoStone--;
     S.xp[i] = 100;
     save();
-    dex(U.scrollTop);
+    dex(U ? U.scrollTop : 0);
   }
 }
 
 function tm(i) {
+  if (!S.own.includes(i)) return;
   const T = S.team, j = T.indexOf(i);
   if (j >= 0) {
     if (T.length > 1) T.splice(j, 1);
@@ -455,11 +488,13 @@ function tm(i) {
     if (T.length > 3) T.shift();
   }
   save();
-  dex(U.scrollTop);
+  dex(U ? U.scrollTop : 0);
 }
 
 function bm(i) {
-  S.coins -= pr(i);
+  const cost = pr(i);
+  if (S.own.includes(i) || S.coins < cost || S.max < ul(i)) return;
+  S.coins -= cost;
   S.own.push(i);
   if (!S.xp[i]) S.xp[i] = 0;
   tm(i);
@@ -480,11 +515,11 @@ function LV(L) {
 
 // Peça: t = elemento (0..4), sp = null | "fish" | "prism"
 const mk = (t, r, k, y, sp = null) => ({ t, sp, x: k * CS, y: y === undefined ? r * CS : y, s: 1, d: 0 }),
-      tx = (x, y, t, col) => G.fx.push({ x, y, t: .9, tx: t, c: col }),
-      addBeam = (x1, y1, x2, y2, col) => G.beams.push({ x1, y1, x2, y2, t: .35, c: col });
+      tx = (x, y, t, col) => G && G.fx.push({ x, y, t: .9, tx: t, c: col }),
+      addBeam = (x1, y1, x2, y2, col) => G && G.beams.push({ x1, y1, x2, y2, t: .35, c: col });
 
 function start(L) {
-  L = Math.min(1000, L);
+  L = Math.max(1, Math.min(1000, L));
   const v = LV(L),
         tm2 = S.team.map(i => {
           const lvl = (S.xp[i] || 0) >= 100 ? 2 : 1;
@@ -499,8 +534,8 @@ function start(L) {
     drag: null, pr: null, pendingSpawns: []
   };
   fill();
-  U.style.display = "none";
-  PZ.style.display = "block";
+  if (U) U.style.display = "none";
+  if (PZ) PZ.style.display = "block";
 }
 
 function fill() {
@@ -617,16 +652,10 @@ function mt() {
   return analyzeMatches().matched;
 }
 
-function sw(r, k, r2, k2, q) {
+function sw(r, k, r2, k2) {
   const g = G.g, a = g[r][k], b = g[r2][k2];
-  if (q) {
-    const t = a.t, sp = a.sp;
-    a.t = b.t; a.sp = b.sp;
-    b.t = t; b.sp = sp;
-  } else {
-    g[r][k] = b;
-    g[r2][k2] = a;
-  }
+  g[r][k] = b;
+  g[r2][k2] = a;
 }
 
 function can() {
@@ -636,9 +665,9 @@ function can() {
       for (const [d, e] of [[0, 1], [1, 0]]) {
         const r2 = r + d, k2 = k + e;
         if (r2 >= R || k2 >= C) continue;
-        sw(r, k, r2, k2, 1);
+        sw(r, k, r2, k2);
         const ok = mt().size > 0;
-        sw(r, k, r2, k2, 1);
+        sw(r, k, r2, k2);
         if (ok) return 1;
       }
     }
@@ -932,6 +961,9 @@ function upd(dt) {
     } else if (p == "back") {
       G.ph = "idle";
       G.pr = null;
+      if (G.eh <= 0) return fin(1);
+      if (G.mv <= 0) return fin(0);
+      if (!can()) fill();
     } else if (p == "clear") {
       fall();
     } else if (p == "fall") {
@@ -941,6 +973,7 @@ function upd(dt) {
 }
 
 const bar = (x, y, w, h, f, col) => {
+  if (!c) return;
   c.fillStyle = "#0007";
   c.fillRect(x, y, w, h);
   c.fillStyle = col;
@@ -948,6 +981,7 @@ const bar = (x, y, w, h, f, col) => {
 };
 
 function drw() {
+  if (!c) return;
   const v = G.v, h0 = (v.s % 12) * 30 + (v.s / 12 | 0) * 7, em = M[v.em], e0 = v.em % 5, w = (e0 + 2) % 5;
   c.save();
   if (G.sk > 0) c.translate((Math.random() - .5) * 10, 0);
@@ -1106,36 +1140,38 @@ function cp(e) {
   return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
 }
 
-cv.addEventListener("pointerdown", e => {
-  if (!G || !G.on || G.pause) return;
-  const [x, y] = cp(e);
-  G.kb = 0;
-  if (y >= 752) {
-    sp(x / 160 | 0);
-    return;
-  }
-  const k = Math.floor((x - BX) / CS), r = Math.floor((y - BY) / CS);
-  if (r < 0 || r >= R || k < 0 || k >= C) return;
-  if (G.sel && Math.abs(G.sel[0] - r) + Math.abs(G.sel[1] - k) == 1) {
-    swp(G.sel[0], G.sel[1], r, k);
-    return;
-  }
-  G.sel = [r, k];
-  G.drag = [x, y, r, k];
-});
+if (cv) {
+  cv.addEventListener("pointerdown", e => {
+    if (!G || !G.on || G.pause) return;
+    const [x, y] = cp(e);
+    G.kb = 0;
+    if (y >= 752) {
+      sp(x / 160 | 0);
+      return;
+    }
+    const k = Math.floor((x - BX) / CS), r = Math.floor((y - BY) / CS);
+    if (r < 0 || r >= R || k < 0 || k >= C) return;
+    if (G.sel && Math.abs(G.sel[0] - r) + Math.abs(G.sel[1] - k) == 1) {
+      swp(G.sel[0], G.sel[1], r, k);
+      return;
+    }
+    G.sel = [r, k];
+    G.drag = [x, y, r, k];
+  });
 
-cv.addEventListener("pointermove", e => {
-  if (!G || !G.drag) return;
-  const [x, y] = cp(e), [x0, y0, r, k] = G.drag, dx = x - x0, dy = y - y0;
-  if (Math.hypot(dx, dy) < CS * .4) return;
-  G.drag = null;
-  const v = Math.abs(dy) > Math.abs(dx),
-        r2 = r + (v ? Math.sign(dy) : 0),
-        k2 = k + (v ? 0 : Math.sign(dx));
-  if (r2 >= 0 && r2 < R && k2 >= 0 && k2 < C) swp(r, k, r2, k2);
-});
+  cv.addEventListener("pointermove", e => {
+    if (!G || !G.drag) return;
+    const [x, y] = cp(e), [x0, y0, r, k] = G.drag, dx = x - x0, dy = y - y0;
+    if (Math.hypot(dx, dy) < CS * .4) return;
+    G.drag = null;
+    const v = Math.abs(dy) > Math.abs(dx),
+          r2 = r + (v ? Math.sign(dy) : 0),
+          k2 = k + (v ? 0 : Math.sign(dx));
+    if (r2 >= 0 && r2 < R && k2 >= 0 && k2 < C) swp(r, k, r2, k2);
+  });
 
-cv.addEventListener("pointerup", () => { if (G) G.drag = null; });
+  cv.addEventListener("pointerup", () => { if (G) G.drag = null; });
+}
 
 function act(k) {
   if (!G || !G.on || G.pause) return;
@@ -1165,11 +1201,11 @@ function pause() {
   if (!G || !G.on) return;
   if (G.pause) {
     G.pause = 0;
-    U.style.display = "none";
-    PZ.style.display = "block";
+    if (U) U.style.display = "none";
+    if (PZ) PZ.style.display = "block";
   } else {
     G.pause = 1;
-    show(`<h2>Pausado</h2><button class=b onclick=pause()>Continuar</button><button class=b onclick="menu()">Sair para o menu</button>`)
+    show(`<h2>Pausado</h2><button class=b onclick=pause()>Continuar</button><button class=b onclick="menu()">Sair para o menu</button>`);
   }
 }
 
@@ -1201,7 +1237,7 @@ function gp() {
     P[k] = v[k];
   }
   if (G && G.on && e.st) { pause(); return; }
-  if (U.style.display != "none") {
+  if (U && U.style.display != "none") {
     const bs = [...U.querySelectorAll("button:not(:disabled)")];
     if (!bs.length) return;
     const i = bs.indexOf(document.activeElement),
@@ -1238,10 +1274,3 @@ function loop(t) {
 
 requestAnimationFrame(loop);
 title();
-```[cite: 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]
-
-### Lembrete rápido antes de subir
-* Salve esse código como `game.js` na raiz do projeto (ou confira se o seu `index.html` carrega `game.js`)[cite: 60].
-* Garanta que dentro da pasta `sprites/` existam os arquivos `sprite_01.png` até `sprite_09.png` na ordem que vimos[cite: 60, 61, 62, 63, 64, 65, 66, 67, 68, 69].
-
-Quer que eu te ajude com algum passo para abrir no navegador ou enviar para o GitHub?
