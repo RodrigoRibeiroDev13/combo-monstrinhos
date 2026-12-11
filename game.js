@@ -18,118 +18,171 @@ const BI = ["Deserto", "Universo", "Praia", "Montanha", "Selva", "Vulcão", "Gel
       AD = ["Dourado", "Sombrio", "Cristalino", "Tempestuoso", "Místico", "Selvagem"],
       sn = s => BI[s % 12] + " " + AD[(s / 12 | 0) % 6];
 
-// Lista completa dos 100 monstrinhos com seus nomes base corretos e evoluções de Nível 2
-const M = [
-  ["Raposol", 3, 3, 3, "#ff8a3d", "#ffe6bf", "ETN", "Raposolar"],
-  ["Thunder", 3, 2, 3, "#ffd93b", "#fff6c2", "LT", "Thunderwatt"],
-  ["Pinguino", 4, 2, 2, "#3d5a8c", "#f3f6fb", "BF", "Polaris"],
-  ["Lanudo", 5, 1, 1, "#f4efe6", "#ffc4d6", "H", "Lanudão"],
-  ["Folhagato", 4, 2, 2, "#6fcf6f", "#e4f7c8", "ETP", "Folgato"],
-  ["Galinho", 3, 2, 3, "#ffe066", "#fff7d1", "BW", "Galudo"],
-  ["Cometinha", 4, 3, 3, "#8a63e0", "#d9c9ff", "AT", "Cometão"],
-  ["Patolino", 4, 2, 2, "#ffd23f", "#3aa0ff", "BW", "Patalhão"],
-  ["Lobinho", 5, 3, 3, "#8e98a8", "#e3e8ef", "ET", "Lobão"],
-  ["Monkey", 4, 3, 3, "#9c6a3c", "#f0d3a6", "T", "Marineiser"],
-  ["Dunagato", 5, 3, 2, "#d9b06a", "#f6e3bb", "ET", "DunGato Master"],
-  ["Luanimal", 5, 3, 3, "#2c3a78", "#8fa2ff", "EW", "Luastral"],
-  ["Lulinha", 5, 3, 2, "#ff7fa8", "#ffd3e2", "FA", "Lulão"],
-  ["Cabritão", 6, 3, 2, "#efe8dc", "#b99a6a", "HE", "Cabritoz"],
-  ["Sapinho", 5, 2, 2, "#4fbf6a", "#d6f5a8", "A", "Sapo Rex"],
-  ["Escorpito", 6, 4, 2, "#b5472f", "#f0a07a", "AS", "Escorpion"],
-  ["Nebulinho", 6, 3, 2, "#c27bd8", "#8fe1ff", "A", "Nebulão"],
-  ["Caranguito", 7, 3, 1, "#e8504a", "#ffb199", "HS", "Carangão"],
-  ["Yetito", 7, 3, 2, "#e8f2ff", "#9ec7ff", "EL", "Yetão"],
-  ["Javalito", 7, 4, 2, "#7a5a45", "#d8b99a", "HT", "Javalão"],
-  ["Cactinho", 7, 3, 1, "#58b85b", "#c8f08f", "SP", "Cactão"],
-  ["Astrolhão", 7, 4, 3, "#3fd0e0", "#c1f6ff", "FA", "Astral"],
-  ["Focão", 8, 3, 1, "#7f96ad", "#dfe9f2", "F", "Focaz"],
-  ["Falcão", 7, 4, 3, "#a2744a", "#f4e2c4", "BW", "Falcão Real"],
-  ["Borboletinha", 6, 4, 3, "#ff9a3d", "#ffe08a", "WA", "Borboletona"],
-  ["Areião", 9, 4, 1, "#c9a56b", "#e9d6a8", "S", "Areia Master"],
-  ["Draquinho", 8, 5, 3, "#6b3fd1", "#c6a8ff", "HWT", "Dragão Supremo"],
-  ["Baleinho", 10, 4, 1, "#2f7fd8", "#bfe0ff", "FT", "Baleão"],
-  ["Pedrão", 10, 4, 1, "#8a8f98", "#c5cad3", "SH", "Pedregulho"],
-  ["Tucanito", 8, 5, 3, "#2a2a33", "#ff9a2e", "BW", "Tucano Rex"],
-  ["Miragito", 5, 5, 1, "#d45494", "#f6cbd1", "AT", "Miragem"],
-  ["Orbito", 7, 4, 3, "#d47854", "#f6e7cb", "A", "Orbi Master"],
-  ["Conchinha", 9, 3, 2, "#ccd454", "#e4f6cb", "S", "Concha Master"],
-  ["Corvix", 9, 5, 3, "#2b2540", "#8f7bd6", "BW", "Corvão"],
-  ["Cipozinho", 8, 5, 3, "#54d4a5", "#cbf6f6", "TP", "Cipão"],
-  ["Camelino", 5, 4, 2, "#549fd4", "#cbd5f6", "T", "Camelão"],
-  ["Galaxinho", 8, 3, 1, "#6d54d4", "#e3cbf6", "AW", "Galáctico"],
-  ["Estrelamar", 10, 6, 3, "#d254d4", "#f6cbe7", "F", "Estrela Suprema"],
-  ["Alpinho", 7, 5, 2, "#d45472", "#f6d0cb", "EL", "Alpão"],
-  ["Orquídeo", 9, 4, 1, "#d49a54", "#f6f2cb", "P", "Orquídea Master"],
-  ["Fenekito", 6, 3, 3, "#a9d454", "#d8f6cb", "LT", "Fenekão"],
-  ["Meteorito", 8, 6, 2, "#54d463", "#cbf6df", "S", "Meteoro"],
-  ["Marolo", 10, 5, 1, "#54d4c7", "#cbebf6", "FT", "Marolão"],
-  ["Cabreiro", 7, 4, 3, "#547cd4", "#cdcbf6", "HE", "Cabra Master"],
-  ["Gorilito", 9, 3, 2, "#9054d4", "#eecbf6", "T", "Gorilão"],
-  ["Escarabito", 6, 6, 1, "#d454b4", "#f6cbdc", "HS", "Escaravelho"],
-  ["Quasarito", 8, 5, 3, "#d45854", "#f6dccb", "HA", "Quasar"],
-  ["Polvito", 10, 4, 2, "#d4bd54", "#eef6cb", "A", "Polvão"],
-  ["Gélido", 8, 3, 1, "#87d454", "#cdf6cb", "S", "Geleira Master"],
-  ["Jaguarito", 10, 6, 3, "#54d485", "#cbf6eb", "ET", "Jaguar Supremo"],
-  ["Serpelo", 7, 5, 2, "#54bfd4", "#cbdff6", "T", "Serpente Master"],
-  ["Lunalu", 9, 4, 1, "#545ad4", "#d8cbf6", "LT", "Lua Master"],
-  ["Tubarinho", 11, 3, 3, "#b254d4", "#f6cbf2", "F", "Tubarão Branco"],
-  ["Penhasco", 8, 6, 2, "#d45492", "#f6cbd0", "SH", "Penha Master"],
-  ["Preguito", 10, 5, 1, "#d47a54", "#f6e7cb", "E", "Preguiça Master"],
-  ["Solzito", 7, 4, 3, "#c9d454", "#e3f6cb", "N", "Solar Master"],
-  ["Auroro", 9, 3, 2, "#65d454", "#cbf6d5", "WN", "Aurora Master"],
-  ["Gaivotinho", 11, 6, 1, "#54d4a7", "#cbf5f6", "BW", "Gaivota Master"],
-  ["Rochedo", 8, 5, 3, "#549cd4", "#cbd4f6", "SH", "Rocha Master"],
-  ["Tamanduzito", 10, 4, 2, "#6f54d4", "#e4cbf6", "T", "Tamanduá Master"],
-  ["Tamarino", 8, 4, 1, "#d454d4", "#f6cbe6", "T", "Tamari Master"],
-  ["Pulsino", 10, 7, 3, "#d4546f", "#f6d1cb", "AF", "Pulsar"],
-  ["Tartaruguito", 12, 6, 2, "#d49c54", "#f6f3cb", "S", "Tartaruga Suprema"],
-  ["Condorzito", 9, 5, 1, "#a7d454", "#d7f6cb", "BW", "Condor Master"],
-  ["Araríto", 11, 4, 3, "#54d465", "#cbf6e0", "BW", "Arara Master"],
-  ["Oasito", 8, 7, 2, "#54d4c9", "#cbeaf6", "P", "Oásis Master"],
-  ["Eclipso", 10, 6, 1, "#547ad4", "#cecbf6", "HN", "Eclipse"],
-  ["Hipocampo", 12, 5, 3, "#9254d4", "#efcbf6", "FT", "Hipocampo Master"],
-  ["Marmotinha", 9, 4, 2, "#d454b2", "#f6cbdb", "ET", "Marmota Master"],
-  ["Rãozita", 11, 7, 1, "#d45a54", "#f6ddcb", "A", "Rã Master"],
-  ["Poeirinha", 8, 6, 3, "#d4bf54", "#eef6cb", "AF", "Poeira Master"],
-  ["Cosmolho", 10, 5, 2, "#85d454", "#ccf6cb", "AW", "Cosmo Master"],
-  ["Arraíto", 13, 4, 1, "#54d487", "#cbf6ec", "FT", "Arraia Master"],
-  ["Lincelo", 10, 7, 3, "#54bdd4", "#cbdff6", "ET", "Lince Master"],
-  ["Beijito", 12, 6, 2, "#5458d4", "#d9cbf6", "BW", "Beija-flor Master"],
-  ["Vipiro", 9, 5, 1, "#b454d4", "#f6cbf1", "AT", "Vipiro Master"],
-  ["Astronil", 11, 4, 3, "#d45490", "#f6cbd0", "HA", "Astronil Master"],
-  ["Corálio", 13, 7, 2, "#d47c54", "#f6e8cb", "SP", "Coral Master"],
-  ["Nevasca", 10, 6, 1, "#c7d454", "#e2f6cb", "LT", "Nevasca Master"],
-  ["Cogumelito", 12, 5, 3, "#63d454", "#cbf6d5", "P", "Cogumelo Master"],
-  ["Calorino", 9, 4, 2, "#54d4a9", "#cbf5f6", "NT", "Calor Master"],
-  ["Fotonzinho", 11, 7, 1, "#549ad4", "#cbd3f6", "N", "Fóton Master"],
-  ["Medusito", 13, 6, 3, "#7254d4", "#e4cbf6", "AF", "Medusa Master"],
-  ["Avalancho", 10, 5, 2, "#d454d2", "#f6cbe6", "H", "Avalanche Master"],
-  ["Onçarino", 13, 4, 1, "#d4546d", "#f6d2cb", "ET", "Onça Master"],
-  ["Dromedão", 10, 7, 3, "#d49f54", "#f6f3cb", "HT", "Dromeda Master"],
-  ["Nebulão", 12, 6, 2, "#a5d454", "#d7f6cb", "AF", "Nebulosa Master"],
-  ["Sirizinho", 14, 5, 1, "#54d467", "#cbf6e1", "HS", "Siri Master"],
-  ["Camurça", 11, 4, 3, "#54d4cc", "#cbe9f6", "HE", "Camurça Master"],
-  ["Mandrilho", 13, 7, 2, "#5478d4", "#cecbf6", "HT", "Mandril Master"],
-  ["Brasito", 11, 5, 1, "#9454d4", "#f0cbf6", "NT", "Brasa Master"],
-  ["Faíscon", 12, 6, 2, "#d454b0", "#f6cbda", "LA", "Faísca Master"],
-  ["Ondulo", 9, 7, 3, "#d45c54", "#f6ddcb", "FT", "Ondulação Master"],
-  ["Terrão", 10, 5, 1, "#d4c154", "#edf6cb", "SH", "Terra Master"],
-  ["Ramalho", 11, 6, 2, "#83d454", "#cbf6cb", "EP", "Rama Master"],
-  ["Vulcanito", 12, 7, 3, "#54d489", "#cbf6ec", "HN", "Vulcão Supremo"],
-  ["Trovejo", 9, 5, 1, "#54bad4", "#cbdef6", "WA", "Trovejante"],
-  ["Marejo", 10, 6, 2, "#5456d4", "#dacbf6", "FA", "Marejante"],
-  ["Montanhão", 11, 7, 3, "#b654d4", "#f6cbf0", "HS", "Montanha Master"],
-  ["Florzito", 12, 5, 1, "#d4548d", "#f6cbcf", "PT", "Flor Master"]
+// 24 sprites conceituais do catálogo em anexo
+const SPRITE_FILES = [
+  "01_ovelhinha_lunar.png",
+  "02_broto_saltitante.png",
+  "03_raposa_vulcânica.png",
+  "04_lontrinha_azul.png",
+  "05_lebre_elétrica.png",
+  "06_raposa_glacial.png",
+  "07_javali_rochoso.png",
+  "08_gato_espectral.png",
+  "09_cogumelo_guardião.png",
+  "10_dragão_das_marés.png",
+  "11_fada_flor_de_luz.png",
+  "12_lobo_da_noite.png",
+  "13_pinguim_real.png",
+  "14_alpaca_algodão.png",
+  "15_flor_andarilha.png",
+  "16_fênix_rubra.png",
+  "17_espírito_das_nuvens.png",
+  "18_tartaruga_de_cristal.png",
+  "19_serpente_do_oceano.png",
+  "20_morcego_carmesim.png",
+  "21_carneirinho_nevado.png",
+  "22_ave_solar.png",
+  "23_dinossauro_jardim.png",
+  "24_wyvern_crepuscular.png"
 ];
 
+const SPRITES = SPRITE_FILES.map((fn, idx) => {
+  const img = new Image();
+  img.ready = false;
+  img.onload = () => { img.ready = true; };
+  img.onerror = () => {
+    if (!img._fallbackTried) {
+      img._fallbackTried = true;
+      img.src = "Grade de Criaturas Pixeladas.png";
+    }
+  };
+  img.src = "sprites/" + fn;
+  img.gridIndex = idx;
+  return img;
+});
+
+const SHEET_FALLBACK = new Image();
+SHEET_FALLBACK.ready = false;
+SHEET_FALLBACK.onload = () => { SHEET_FALLBACK.ready = true; };
+SHEET_FALLBACK.src = "Grade de Criaturas Pixeladas.png";
+
+// Base dos 24 monstrinhos conceituais + geração de 300 monstrinhos
+const BASE_24 = [
+  ["Ovelhinha Lunar", 5, 3, 2, "#f4efe6", "#d9b06a", "H", "Ovelha Lunar Suprema"],
+  ["Broto Saltitante", 4, 3, 3, "#6fcf6f", "#4fbf6a", "P", "Broto Saltitante Mestre"],
+  ["Raposa Vulcânica", 5, 4, 3, "#ff5a3c", "#ffd23b", "ET", "Raposa Vulcânica Infernal"],
+  ["Lontrinha Azul", 5, 3, 3, "#3a9bff", "#bfe0ff", "FT", "Lontrinha Azul das Marés"],
+  ["Lebre Elétrica", 4, 4, 3, "#ffd93b", "#2a2a33", "LT", "Lebre Elétrica Trovão"],
+  ["Raposa Glacial", 6, 4, 2, "#e8f2ff", "#3fd0e0", "ET", "Raposa Glacial Cristalina"],
+  ["Javali Rochoso", 7, 4, 2, "#7a5a45", "#d8b99a", "HT", "Javali Rochoso Colossal"],
+  ["Gato Espectral", 6, 5, 3, "#2b2540", "#9054d4", "ET", "Gato Espectral Abissal"],
+  ["Cogumelo Guardião", 7, 3, 1, "#b8864f", "#58b85b", "P", "Cogumelo Guardião Ancestral"],
+  ["Dragão das Marés", 8, 5, 2, "#2f7fd8", "#8fe1ff", "WTH", "Dragão das Marés Oceânico"],
+  ["Fada Flor-de-Luz", 6, 4, 3, "#ff7fa8", "#58b85b", "WL", "Fada Flor-de-Luz Radiante"],
+  ["Lobo da Noite", 7, 5, 3, "#2b2540", "#d45472", "ET", "Lobo da Noite Sombrio"],
+  ["Pinguim Real", 8, 4, 2, "#3d5a8c", "#ffd23b", "BW", "Pinguim Real Imperador"],
+  ["Alpaca Algodão", 7, 3, 2, "#efe8dc", "#ff7fa8", "H", "Alpaca Algodão Celeste"],
+  ["Flor Andarilha", 6, 4, 2, "#58b85b", "#e8504a", "P", "Flor Andarilha Solar"],
+  ["Fênix Rubra", 9, 6, 3, "#e8504a", "#ffd23b", "WN", "Fênix Rubra Imortal"],
+  ["Espírito das Nuvens", 8, 5, 2, "#6d54d4", "#8fe1ff", "AW", "Espírito das Nuvens Astral"],
+  ["Tartaruga de Cristal", 10, 4, 1, "#8a8f98", "#ff9a2e", "SH", "Tartaruga de Cristal Ancestral"],
+  ["Serpente do Oceano", 9, 6, 2, "#2f7fd8", "#d9b06a", "FTH", "Serpente do Oceano Leviatã"],
+  ["Morcego Carmesim", 7, 5, 3, "#2b2540", "#d45494", "WL", "Morcego Carmesim Noturno"],
+  ["Carneirinho Nevado", 8, 4, 2, "#e8f2ff", "#9ec7ff", "SH", "Carneirinho Nevado Polar"],
+  ["Ave Solar", 9, 6, 3, "#ff8a3d", "#ffd93b", "WN", "Ave Solar Resplandecente"],
+  ["Dinossauro-Jardim", 11, 5, 1, "#58b85b", "#9c6a3c", "PT", "Dinossauro-Jardim Titã"],
+  ["Wyvern Crepuscular", 10, 7, 3, "#2b2540", "#b254d4", "WHT", "Wyvern Crepuscular Soberano"]
+];
+
+const PREFIXES = ["", "Filhote ", "Jovem ", "Bravio ", "Ancestral ", "Místico ", "Solar ", "Lunar ", "Tempestuoso ", "Cristalino ", "Sombrio ", "Real "];
+const SUFFIXES = ["", " das Dunas", " do Abismo", " das Estrelas", " da Aurora", " do Vulcão", " da Geleira", " da Selva", " do Oceano", " da Tempestade", " do Crepúsculo", " Supremo"];
+const EVO_SUFFIXES = ["Evoluído", "Mestre", "Supremo", "Ancestral", "Soberano", "Titã", "Radiante", "Colossal", "Lendário", "Celestial", "Imperial", "Cósmico"];
+const PALETTES = [
+  ["#ff8a3d", "#ffe6bf"], ["#ffd93b", "#fff6c2"], ["#3d5a8c", "#f3f6fb"],
+  ["#6fcf6f", "#e4f7c8"], ["#8a63e0", "#d9c9ff"], ["#3a9bff", "#bfe0ff"],
+  ["#b8864f", "#f0d3a6"], ["#c27bd8", "#8fe1ff"], ["#e8504a", "#ffb199"],
+  ["#58b85b", "#c8f08f"], ["#3fd0e0", "#c1f6ff"], ["#d45494", "#f6cbd1"]
+];
+
+// Lista completa com 300 monstrinhos: [nome, hp, atk, spd, cor1, cor2, tags, evoNome, spriteIdx]
+const M = Array.from({ length: 300 }, (_, idx) => {
+  const baseIdx = idx % 24;
+  const cycle = (idx / 24) | 0;
+  const [bName, bHp, bAtk, bSpd, bCol1, bCol2, tags, bEvo] = BASE_24[baseIdx];
+  if (cycle === 0) {
+    return [bName, bHp, bAtk, bSpd, bCol1, bCol2, tags, bEvo, baseIdx];
+  }
+  const p = PREFIXES[cycle % PREFIXES.length];
+  const s = cycle % 2 === 1 ? SUFFIXES[(cycle + baseIdx) % SUFFIXES.length] : "";
+  const name = `${p}${bName}${s}`.replace(/\s+/g, " ").trim();
+  const evo = `${name} ${EVO_SUFFIXES[(cycle + baseIdx) % EVO_SUFFIXES.length]}`.trim();
+  const [c1, c2] = PALETTES[(cycle + baseIdx) % PALETTES.length];
+  const hp = 4 + (idx % 12) + ((cycle / 2) | 0);
+  const atk = 3 + ((idx * 3) % 6) + ((cycle / 3) | 0);
+  const spd = 1 + ((idx * 5) % 3);
+  return [name, hp, atk, spd, c1, c2, tags, evo, baseIdx];
+});
+
+function drawSpriteImage(x, y, s, sil, evoLv, spriteIdx) {
+  const idx = ((spriteIdx ?? 0) % 24 + 24) % 24;
+  const sp = SPRITES[idx];
+  const size = 44;
+
+  x.save();
+  x.translate(y, s);
+  const sc = sil;
+  x.scale(sc, sc);
+
+  let drew = false;
+  if (sp && sp.ready && sp.complete && sp.naturalWidth > 0) {
+    if (sp._fallbackTried && SHEET_FALLBACK.ready) {
+      const col = idx % 6, row = (idx / 6) | 0;
+      const sw = SHEET_FALLBACK.naturalWidth / 6, sh = SHEET_FALLBACK.naturalHeight / 4;
+      x.drawImage(SHEET_FALLBACK, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
+      drew = true;
+    } else if (!sp._fallbackTried) {
+      x.drawImage(sp, -size / 2, -size / 2, size, size);
+      drew = true;
+    }
+  } else if (SHEET_FALLBACK.ready && SHEET_FALLBACK.naturalWidth > 0) {
+    const col = idx % 6, row = (idx / 6) | 0;
+    const sw = SHEET_FALLBACK.naturalWidth / 6, sh = SHEET_FALLBACK.naturalHeight / 4;
+    x.drawImage(SHEET_FALLBACK, col * sw, row * sh, sw, sh, -size / 2, -size / 2, size, size);
+    drew = true;
+  }
+
+  if (drew) {
+    if (evoLv) {
+      x.globalAlpha = 0.25;
+      x.fillStyle = "#2a2f3d";
+      x.fillRect(-size / 2, -size / 2, size, size);
+    } else if ((evoLv === 0 ? 0 : (arguments[4] >= 2))) {
+      x.save();
+      x.strokeStyle = "#ffd23b";
+      x.lineWidth = 2.2;
+      x.beginPath();
+      x.arc(0, 0, size * 0.48, 0, Math.PI * 2);
+      x.stroke();
+      x.restore();
+    }
+    x.restore();
+    return true;
+  }
+  x.restore();
+  return false;
+}
+
 function dm(x, m, px, py, s, sil, evoLv) {
+  const spriteIdx = m[8] !== undefined ? m[8] : 0;
+  if (drawSpriteImage(x, px, py, s, sil, evoLv, spriteIdx)) return;
+
   const isEvo = evoLv >= 2;
   const col = sil ? "#2a2f3d" : (isEvo ? "#ffd23b" : m[4]),
         c2 = sil ? col : m[5],
         h = k => m[6].includes(k),
         OL = "rgba(25,18,45,.85)",
         o = !sil;
-  
+
   x.save();
   x.translate(px, py);
   x.scale(s, s);
@@ -235,7 +288,7 @@ const R = 8,
       CS = 68,
       BX = 2,
       BY = 204,
-      K = "combomonstrinhos_v2",
+      K = "combomonstrinhos_v3",
       def = () => ({ coins: 100, max: 1, own: [0], team: [0], xp: { 0: 0 }, items: { evoStone: 0 } });
 
 let S = def(), G = null, tsOn = 0;
@@ -246,9 +299,9 @@ try {
 } catch (e) {}
 
 const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} },
-      ul = i => i * 10 + 1,
-      pr = i => 60 + i * 35,
-      cb = () => 1 + S.own.length * .02;
+      ul = i => Math.min(1000, i * 3 + 1),
+      pr = i => 60 + i * 25,
+      cb = () => 1 + S.own.length * .01;
 
 function show(h) {
   tsOn = 0;
@@ -263,15 +316,15 @@ function show(h) {
 function title() {
   if (G) G.on = 0;
   G = null;
-  show(`<div id=ts><canvas id=tc width=480 height=720></canvas><div id=tt><h1>Combo<br>Monstrinhos</h1><p>Combine peças, use Habilidades e vença 1000 fases</p><button class=b id=go onclick=menu()>▶ Toque para começar</button></div></div>`);
+  show(`<div id=ts><canvas id=tc width=480 height=720></canvas><div id=tt><h1>Combo<br>Monstrinhos</h1><p>Combine peças, crie Peixes & Prismas de 5 e vença 1000 fases</p><button class=b id=go onclick=menu()>▶ Toque para começar</button></div></div>`);
   U.style.padding = "0";
   tsOn = 1;
   const tc = $("#tc");
   if (!tc) return;
   const x = tc.getContext("2d"),
-        fl = [0, 33, 10, 50, 25, 77, 99, 64].map((i, k) => ({ i, x: 55 + k % 4 * 123, y: (k < 4 ? 120 : 610) + k * 8, p: k * 1.3 })),
+        fl = [0, 2, 3, 4, 5, 10, 15, 23].map((i, k) => ({ i, x: 55 + k % 4 * 123, y: (k < 4 ? 120 : 610) + k * 8, p: k * 1.3 })),
         rm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  
+
   (function f(t) {
     if (!tsOn) return;
     t /= 1000;
@@ -288,7 +341,7 @@ function title() {
 
 function menu() {
   if (G) G.on = 0;
-  show(`<h2>🧩 Combo Monstrinhos</h2><p class=m>🪙 ${S.coins} moedas · 💎 Pedras de Evolução: ${S.items.evoStone || 0}<br>Fase liberada ${S.max}/1000 · Monstrinhos ${S.own.length}/100</p>
+  show(`<h2>🧩 Combo Monstrinhos</h2><p class=m>🪙 ${S.coins} moedas · 💎 Pedras de Evolução: ${S.items.evoStone || 0}<br>Fase liberada ${S.max}/1000 · Monstrinhos ${S.own.length}/300</p>
    <button class=b onclick=start(S.max)>▶ Continuar (fase ${S.max})</button>
    <button class=b onclick=lv()>🗺 Fases</button>
    <button class=b onclick=dex()>📖 Inventário & Equipe</button>
@@ -297,7 +350,7 @@ function menu() {
    <button class=b onclick=document.getElementById('importFile').click()>📂 Carregar Arquivo de Save</button>
    <input type=file id=importFile style=display:none accept=.json onchange=importSave(event)>
    <button class=b style="background:#4a2330" onclick=reset(this)>Apagar progresso</button>
-   <p class=m>Troque peças vizinhas para formar linhas de 3 ou mais. O elemento fraco do inimigo causa 60% a mais de dano. Equipe monstrinhos para carregar a **Habilidade Especial** (toque nela quando estiver pronta!).</p>`);
+   <p class=m><b>3+</b>: dano elemental · <b>L/T ou 4</b>: cria <b>🐟 Peixe</b> (caça alvos fracos e explode em cruz) · <b>5 em linha</b>: cria <b>🌈 Prisma</b> (elimina todo o elemento ao trocar).</p>`);
 }
 
 function exportSave() {
@@ -374,17 +427,17 @@ function buyItem(itemKey, cost) {
 }
 
 function dex(sc) {
-  show(`<h2>📖 Inventário & Monstrinhos (${S.own.length}/100)</h2>
+  show(`<h2>📖 Inventário & Monstrinhos (${S.own.length}/300)</h2>
    <p class=m>Equipe ativa (até 3): ${S.team.map(i => {
      const m = M[i], lvl = S.xp[i] >= 100 ? 2 : 1;
      return (lvl >= 2 ? m[7] : m[0]) + " ⭐";
-   }).join(", ")}<br>💎 Pedras de Evolução disponíveis: ${S.items.evoStone || 0}<br>Bônus de coleção: +${S.own.length * 2}% de dano.</p>
+   }).join(", ")}<br>💎 Pedras de Evolução disponíveis: ${S.items.evoStone || 0}<br>Bônus de coleção: +${S.own.length}% de dano.</p>
    ${M.map((m, i) => {
      const ok = S.max >= ul(i), ow = S.own.includes(i), it = S.team.includes(i);
      const xp = S.xp[i] || 0, lvl = xp >= 100 ? 2 : 1;
      const nameToShow = lvl >= 2 ? m[7] : m[0];
      return `<div class=card><canvas class=mc data-i=${i} width=80 height=80></canvas><div style="flex:1">
-       <b>${nameToShow}</b> ${it ? "⭐" : ""}<br>
+       <b>#${i + 1} ${nameToShow}</b> ${it ? "⭐" : ""}<br>
        <span class=tag>${ow ? (lvl >= 2 ? "✨ Evoluído (Nível 2)" : "Desbloqueado (Nível 1)") : "Liberado para compra"}</span><br>
        <span class=m>${EG[i % 5]} ${EL[i % 5]} · ❤ ${m[1] + (lvl-1)*2} · ⚔ ${m[2] + (lvl-1)*2}<br>XP: ${xp}/100 · Habilidade: ${PW[i % 4]}</span>
      </div>${ok ? (ow ? (lvl < 2 ? `<button class=b ${(S.items.evoStone || 0) > 0 ? "" : "disabled"} onclick=evolve(${i})>Evoluir (1 💎)</button>` : "") + `<br><button class=b onclick=tm(${i})>${it ? "Remover" : "Equipar"}</button>` : `<button class=b ${S.coins < pr(i) ? "disabled" : ""} onclick=bm(${i})>🪙 ${pr(i)}</button>`) : "🔒"}</div>`;
@@ -392,7 +445,7 @@ function dex(sc) {
 
   document.querySelectorAll(".mc").forEach(k => {
     const i = +k.dataset.i, xp = S.xp[i] || 0, lvl = xp >= 100 ? 2 : 1;
-    dm(k.getContext("2d"), M[i], 40, 50, 1.6, S.max < ul(i), lvl);
+    dm(k.getContext("2d"), M[i], 40, 44, 1.45, S.max < ul(i), lvl);
   });
   U.scrollTop = sc || 0;
 }
@@ -427,7 +480,7 @@ function bm(i) {
 
 // ---------- Lógica do Jogo ----------
 function LV(L) {
-  const s = (L - 1) / 15 | 0, boss = L % 15 == 0, n = Math.min(100, (L / 10 | 0) + 5);
+  const s = (L - 1) / 15 | 0, boss = L % 15 == 0, n = Math.min(300, (L / 3 | 0) + 8);
   return {
     L, s, boss,
     em: boss ? n - 1 : (L * 7 + s * 3) % n,
@@ -438,8 +491,10 @@ function LV(L) {
   };
 }
 
-const mk = (t, r, k, y) => ({ t, x: k * CS, y: y === undefined ? r * CS : y, s: 1, d: 0 }),
-      tx = (x, y, t, col) => G.fx.push({ x, y, t: .9, tx: t, c: col });
+// Peça: t = elemento (0..4), sp = null | "fish" | "prism"
+const mk = (t, r, k, y, sp = null) => ({ t, sp, x: k * CS, y: y === undefined ? r * CS : y, s: 1, d: 0 }),
+      tx = (x, y, t, col) => G.fx.push({ x, y, t: .9, tx: t, c: col }),
+      addBeam = (x1, y1, x2, y2, col) => G.beams.push({ x1, y1, x2, y2, t: .35, c: col });
 
 function start(L) {
   L = Math.min(1000, L);
@@ -449,8 +504,13 @@ function start(L) {
           return { i, m: M[i], e: i % 5, mt: 0, lvl };
         }),
         mh = 100 + tm2.reduce((a, t) => a + (t.m[1] + (t.lvl-1)*2) * 10, 0) + S.own.length * 2;
-  
-  G = { v, L, eh: v.hp, emx: v.hp, hp: mh, mh, mv: v.mv, tm: tm2, g: [], sel: null, cur: { r: 3, c: 3 }, kb: 0, ph: "idle", wt: 0, t: 0, fx: [], sk: 0, es: 0, tc: 0, cmb: 0, atk: 0, on: 1, pause: 0, drag: null, pr: null };
+
+  G = {
+    v, L, eh: v.hp, emx: v.hp, hp: mh, mh, mv: v.mv, tm: tm2,
+    g: [], sel: null, cur: { r: 3, c: 3 }, kb: 0, ph: "idle", wt: 0, t: 0,
+    fx: [], beams: [], sk: 0, es: 0, tc: 0, cmb: 0, atk: 0, on: 1, pause: 0,
+    drag: null, pr: null, pendingSpawns: []
+  };
   fill();
   U.style.display = "none";
   PZ.style.display = "block";
@@ -470,24 +530,112 @@ function fill() {
   if (!can()) fill();
 }
 
-function mt() {
-  const s = new Set, g = G.g;
+// Detecta linhas/colunas e gera spawn de Peixes ("fish") e Prismas de 5 ("prism")
+function analyzeMatches() {
+  const g = G.g;
+  const hRuns = [];
+  const vRuns = [];
+
   for (let r = 0; r < R; r++) {
-    for (let k = 0; k < C; k++) {
+    let k = 0;
+    while (k < C) {
       const t = g[r][k].t;
-      if (k < C - 2 && g[r][k + 1].t == t && g[r][k + 2].t == t) [0, 1, 2].forEach(d => s.add(r * C + k + d));
-      if (r < R - 2 && g[r + 1][k].t == t && g[r + 2][k].t == t) [0, 1, 2].forEach(d => s.add((r + d) * C + k));
+      let end = k + 1;
+      while (end < C && g[r][end].t === t) end++;
+      const len = end - k;
+      if (len >= 3) {
+        const cells = [];
+        for (let c0 = k; c0 < end; c0++) cells.push([r, c0]);
+        hRuns.push({ t, len, cells });
+      }
+      k = end;
     }
   }
-  return s;
+
+  for (let col = 0; col < C; col++) {
+    let r = 0;
+    while (r < R) {
+      const t = g[r][col].t;
+      let end = r + 1;
+      while (end < R && g[end][col].t === t) end++;
+      const len = end - r;
+      if (len >= 3) {
+        const cells = [];
+        for (let r0 = r; r0 < end; r0++) cells.push([r0, col]);
+        vRuns.push({ t, len, cells });
+      }
+      r = end;
+    }
+  }
+
+  const matched = new Set();
+  const spawns = [];
+  const usedSpawns = new Set();
+
+  const pickAnchor = (cells) => {
+    if (G.pr) {
+      const [r1, c1, r2, c2] = G.pr;
+      for (const [r, c] of cells) {
+        if ((r === r1 && c === c1) || (r === r2 && c === c2)) return [r, c];
+      }
+    }
+    return cells[Math.floor(cells.length / 2)];
+  };
+
+  // 1) 5 ou mais em linha -> Prisma ("prism")
+  for (const run of [...hRuns, ...vRuns]) {
+    run.cells.forEach(([r, c]) => matched.add(r * C + c));
+    if (run.len >= 5) {
+      const [ar, ac] = pickAnchor(run.cells);
+      const key = ar * C + ac;
+      if (!usedSpawns.has(key)) {
+        usedSpawns.add(key);
+        spawns.push({ r: ar, c: ac, t: run.t, sp: "prism" });
+      }
+    }
+  }
+
+  // 2) Interseção L/T entre horizontal e vertical -> Peixe ("fish")
+  for (const hr of hRuns) {
+    for (const vr of vRuns) {
+      if (hr.t !== vr.t) continue;
+      const inter = hr.cells.find(([r, c]) => vr.cells.some(([rr, cc]) => rr === r && cc === c));
+      if (inter) {
+        const [ir, ic] = inter;
+        const key = ir * C + ic;
+        if (!usedSpawns.has(key)) {
+          usedSpawns.add(key);
+          spawns.push({ r: ir, c: ic, t: hr.t, sp: "fish" });
+        }
+      }
+    }
+  }
+
+  // 3) 4 em linha -> Peixe ("fish")
+  for (const run of [...hRuns, ...vRuns]) {
+    if (run.len === 4) {
+      const [ar, ac] = pickAnchor(run.cells);
+      const key = ar * C + ac;
+      if (!usedSpawns.has(key)) {
+        usedSpawns.add(key);
+        spawns.push({ r: ar, c: ac, t: run.t, sp: "fish" });
+      }
+    }
+  }
+
+  return { matched, spawns };
+}
+
+function mt() {
+  return analyzeMatches().matched;
 }
 
 function sw(r, k, r2, k2, q) {
   const g = G.g, a = g[r][k], b = g[r2][k2];
   if (q) {
-    const t = a.t;
-    a.t = b.t;
-    b.t = t;
+    const t = a.t, sp = a.sp;
+    a.t = b.t; a.sp = b.sp;
+    b.t = t; b.sp = sp;
   } else {
     g[r][k] = b;
     g[r2][k2] = a;
@@ -497,6 +645,7 @@ function sw(r, k, r2, k2, q) {
 function can() {
   for (let r = 0; r < R; r++) {
     for (let k = 0; k < C; k++) {
+      if (G.g[r][k].sp === "prism") return 1;
       for (const [d, e] of [[0, 1], [1, 0]]) {
         const r2 = r + d, k2 = k + e;
         if (r2 >= R || k2 >= C) continue;
@@ -510,9 +659,120 @@ function can() {
   return 0;
 }
 
+// Ativa o efeito especial de um Prisma ("prism") combinado com outra peça
+function triggerPrism(prismR, prismC, targetElem) {
+  const g = G.g;
+  const s = new Set([prismR * C + prismC]);
+  const px0 = BX + prismC * CS + CS / 2, py0 = BY + prismR * CS + CS / 2;
+
+  for (let r = 0; r < R; r++) {
+    for (let k = 0; k < C; k++) {
+      if (g[r][k].t === targetElem) {
+        s.add(r * C + k);
+        addBeam(px0, py0, BX + k * CS + CS / 2, BY + r * CS + CS / 2, EC[targetElem]);
+      }
+    }
+  }
+  G.mv--;
+  G.tc++;
+  G.atk = 1;
+  G.cmb = 0;
+  G.sk = .25;
+  tx(W / 2, BY + 180, `🌈 PRISMA ${EL[targetElem].toUpperCase()}!`, "#ffd23b");
+  clear(s);
+}
+
+// Expande efeitos especiais de peças marcadas para destruição (Peixe caçador + explosão em cruz)
+function expandSpecialDestructions(initialSet) {
+  const g = G.g;
+  const all = new Set(initialSet);
+  const queue = [...initialSet];
+  const visitedSp = new Set();
+  const weakElem = ((G.v.em % 5) + 2) % 5;
+
+  while (queue.length > 0) {
+    const idx = queue.shift();
+    if (visitedSp.has(idx)) continue;
+    const r = (idx / C) | 0, k = idx % C;
+    const cell = g[r][k];
+    if (!cell || !cell.sp) continue;
+    visitedSp.add(idx);
+
+    const cx = BX + k * CS + CS / 2, cy = BY + r * CS + CS / 2;
+
+    if (cell.sp === "fish") {
+      // Escolhe um alvo não marcado, preferindo o elemento fraco do inimigo
+      const candidates = [];
+      for (let rr = 0; rr < R; rr++) {
+        for (let kk = 0; kk < C; kk++) {
+          const cIdx = rr * C + kk;
+          if (!all.has(cIdx) && g[rr][kk].s > 0) {
+            candidates.push({ rr, kk, cIdx, weak: g[rr][kk].t === weakElem });
+          }
+        }
+      }
+      const pool = candidates.filter(x => x.weak).length ? candidates.filter(x => x.weak) : candidates;
+      const target = pool.length ? pool[(Math.random() * pool.length) | 0] : { rr: r, kk: k, cIdx: idx };
+
+      const txPx = BX + target.kk * CS + CS / 2, tyPx = BY + target.rr * CS + CS / 2;
+      addBeam(cx, cy, txPx, tyPx, "#4be37a");
+      tx(txPx, tyPx - 14, "🐟", "#8fe1ff");
+
+      // O Peixe estoura o alvo e uma cruz adjacente (cima, baixo, esq, dir)
+      const blastCoords = [
+        [target.rr, target.kk],
+        [target.rr - 1, target.kk],
+        [target.rr + 1, target.kk],
+        [target.rr, target.kk - 1],
+        [target.rr, target.kk + 1]
+      ];
+      for (const [br, bk] of blastCoords) {
+        if (br >= 0 && br < R && bk >= 0 && bk < C) {
+          const bIdx = br * C + bk;
+          if (!all.has(bIdx)) {
+            all.add(bIdx);
+            queue.push(bIdx);
+          }
+        }
+      }
+    } else if (cell.sp === "prism") {
+      const elem = cell.t;
+      for (let rr = 0; rr < R; rr++) {
+        for (let kk = 0; kk < C; kk++) {
+          if (g[rr][kk].t === elem) {
+            const eIdx = rr * C + kk;
+            if (!all.has(eIdx)) {
+              all.add(eIdx);
+              queue.push(eIdx);
+            }
+          }
+        }
+      }
+      tx(cx, cy - 18, "🌈", "#ffd23b");
+    }
+  }
+
+  return all;
+}
+
 function swp(r, k, r2, k2) {
   if (G.ph != "idle" || G.mv <= 0) return;
   G.sel = null;
+  const a = G.g[r][k], b = G.g[r2][k2];
+
+  // Troca envolvendo Prisma: ativa imediatamente o efeito de 5 em linha
+  if (a.sp === "prism" || b.sp === "prism") {
+    sw(r, k, r2, k2);
+    G.pr = [r, k, r2, k2];
+    const prismCell = G.g[r2][k2].sp === "prism" ? G.g[r2][k2] : G.g[r][k];
+    const otherCell = G.g[r2][k2].sp === "prism" ? G.g[r][k] : G.g[r2][k2];
+    const prismPos = G.g[r2][k2].sp === "prism" ? [r2, k2] : [r, k];
+    const targetElem = otherCell.sp === "prism" ? ((Math.random() * 5) | 0) : otherCell.t;
+    prismCell.sp = null;
+    triggerPrism(prismPos[0], prismPos[1], targetElem);
+    return;
+  }
+
   sw(r, k, r2, k2);
   G.pr = [r, k, r2, k2];
   G.ph = "swap";
@@ -526,15 +786,23 @@ function dmg(d) {
 }
 
 function clear(q) {
-  const s = q || mt();
-  if (!s.size) return endT();
+  const analysis = analyzeMatches();
+  const baseSet = q || analysis.matched;
+  if (!baseSet.size) return endT();
+
+  const s = expandSpecialDestructions(baseSet);
+  G.pendingSpawns = q ? [] : analysis.spawns;
+
   G.cmb++;
   const n = [0, 0, 0, 0, 0];
+  let fishCount = 0;
   s.forEach(i => {
-    const g = G.g[i / C | 0][i % C];
-    n[g.t]++;
-    g.d = 1;
+    const cell = G.g[(i / C) | 0][i % C];
+    n[cell.t]++;
+    if (cell.sp === "fish") fishCount++;
+    cell.d = 1;
   });
+
   const e0 = G.v.em % 5, w = (e0 + 2) % 5;
   let tot = 0;
   for (let e = 0; e < 5; e++) {
@@ -544,19 +812,37 @@ function clear(q) {
       G.tm.forEach(t => { if (t.e == e) t.mt = Math.min(8, t.mt + n[e]); });
     }
   }
+  if (fishCount > 0) tot *= (1 + fishCount * 0.25);
+
   dmg(Math.round(tot));
+  if (G.pendingSpawns.length) {
+    const labels = G.pendingSpawns.map(sp => sp.sp === "prism" ? "🌈 PRISMA!" : "🐟 PEIXE!").join(" ");
+    tx(W / 2, BY + 195, labels, "#8fe1ff");
+  }
   if (G.cmb > 1) tx(W / 2, BY + 230, "Combo x" + G.cmb, "#ffd23b");
   G.ph = "clear";
   G.wt = .22;
 }
 
 function fall() {
+  const spawnMap = new Map();
+  for (const sp of (G.pendingSpawns || [])) {
+    spawnMap.set(sp.r * C + sp.c, sp);
+  }
+  G.pendingSpawns = [];
+
   for (let k = 0; k < C; k++) {
     const col = [];
     for (let r = R - 1; r >= 0; r--) if (!G.g[r][k].d) col.push(G.g[r][k]);
     const n = R - col.length;
     for (let r = R - 1, i = 0; r >= 0; r--, i++) {
-      G.g[r][k] = i < col.length ? col[i] : mk(Math.random() * 5 | 0, r, k, (r - n) * CS);
+      const spInfo = spawnMap.get(r * C + k);
+      if (spInfo) {
+        G.g[r][k] = mk(spInfo.t, r, k, r * CS, spInfo.sp);
+        G.g[r][k].s = 1.25;
+      } else {
+        G.g[r][k] = i < col.length ? col[i] : mk(Math.random() * 5 | 0, r, k, (r - n) * CS);
+      }
     }
   }
   G.ph = "fall";
@@ -565,6 +851,7 @@ function fall() {
 
 function endT() {
   G.ph = "idle";
+  G.pr = null;
   if (G.eh <= 0) return fin(1);
   if (G.atk) {
     G.atk = 0;
@@ -613,7 +900,7 @@ function fin(w) {
     co = 25 + Math.round(G.L * .5) + G.mv * 3 + (G.v.boss ? 100 : 0);
     S.coins += co;
     S.max = Math.max(S.max, Math.min(1000, G.L + 1));
-    
+
     G.tm.forEach(t => {
       const currentXp = S.xp[t.i] || 0;
       S.xp[t.i] = Math.min(100, currentXp + 25);
@@ -633,6 +920,7 @@ function upd(dt) {
       g.x += (k * CS - g.x) * a;
       g.y += (r * CS - g.y) * a;
       if (g.d) g.s = Math.max(0, g.s - dt * 5);
+      else if (g.s > 1) g.s = Math.max(1, g.s - dt * 2.5);
     }
   }
   for (const f of G.fx) {
@@ -640,6 +928,9 @@ function upd(dt) {
     f.y -= 30 * dt;
   }
   G.fx = G.fx.filter(f => f.t > 0);
+  for (const b of G.beams) b.t -= dt;
+  G.beams = G.beams.filter(b => b.t > 0);
+
   if (G.wt > 0 && (G.wt -= dt) <= 0) {
     const p = G.ph;
     if (p == "swap") {
@@ -656,6 +947,7 @@ function upd(dt) {
       }
     } else if (p == "back") {
       G.ph = "idle";
+      G.pr = null;
     } else if (p == "clear") {
       fall();
     } else if (p == "fall") {
@@ -675,13 +967,13 @@ function drw() {
   const v = G.v, h0 = (v.s % 12) * 30 + (v.s / 12 | 0) * 7, em = M[v.em], e0 = v.em % 5, w = (e0 + 2) % 5;
   c.save();
   if (G.sk > 0) c.translate((Math.random() - .5) * 10, 0);
-  
+
   const g = c.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, `hsl(${h0},55%,30%)`);
   g.addColorStop(1, `hsl(${h0 + 30},60%,55%)`);
   c.fillStyle = g;
   c.fillRect(-10, 0, W + 20, H);
-  
+
   c.fillStyle = "#0006";
   c.fillRect(-10, 0, W + 20, 38);
   c.fillStyle = "#fff";
@@ -691,46 +983,83 @@ function drw() {
   c.fillText(`Fase ${G.L} · ${sn(v.s)}`, 10, 24);
   c.textAlign = "right";
   c.fillText(`Jogadas ${G.mv}`, W - 50, 24);
-  
-  dm(c, em, W / 2, v.boss ? 112 : 100, (v.boss ? 3.4 : 2.6) + (G.es > 0 ? .2 : 0), 0, 1);
+
+  dm(c, em, W / 2, v.boss ? 112 : 100, (v.boss ? 2.1 : 1.75) + (G.es > 0 ? .2 : 0), 0, 1);
   c.textAlign = "center";
   c.fillText(`${EG[e0]} ${em[0]}${v.boss ? " 👑" : ""} · fraco a ${EG[w]}`, W / 2, 148);
-  
+
   bar(90, 154, 300, 12, G.eh / G.emx, "#ff4d5e");
   bar(90, 172, 300, 10, G.hp / G.mh, "#4be37a");
   c.font = "11px system-ui";
   c.fillText(`❤ ${Math.max(0, G.hp)}/${G.mh}`, W / 2, 196);
-  
+
   c.save();
   c.beginPath();
   c.rect(BX, BY, C * CS, R * CS);
   c.clip();
-  
+
   for (let r = 0; r < R; r++) {
     for (let k = 0; k < C; k++) {
       c.fillStyle = (r + k) % 2 ? "rgba(0,0,0,.22)" : "rgba(0,0,0,.32)";
       c.fillRect(BX + k * CS, BY + r * CS, CS, CS);
     }
   }
-  
+
   for (let r = 0; r < R; r++) {
     for (let k = 0; k < C; k++) {
       const q = G.g[r][k];
       if (q.s <= 0) continue;
       const px = BX + q.x + CS / 2, py = BY + q.y + CS / 2, rd = CS * .38 * q.s;
-      c.fillStyle = EC[q.t];
-      c.beginPath();
-      c.arc(px, py, rd, 0, 7);
-      c.fill();
-      c.fillStyle = "rgba(255,255,255,.3)";
-      c.beginPath();
-      c.arc(px - rd * .3, py - rd * .35, rd * .4, 0, 7);
-      c.fill();
-      c.font = Math.round(CS * .4 * q.s) + "px system-ui";
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.fillStyle = "#fff";
-      c.fillText(EG[q.t], px, py + 2);
+
+      if (q.sp === "prism") {
+        const grad = c.createRadialGradient(px - rd * .2, py - rd * .2, rd * .15, px, py, rd * 1.08);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(.35, "#ff5a3c");
+        grad.addColorStop(.65, "#46c964");
+        grad.addColorStop(1, "#6d54d4");
+        c.fillStyle = grad;
+        c.beginPath();
+        c.arc(px, py, rd * 1.05, 0, 7);
+        c.fill();
+        c.strokeStyle = "#fff";
+        c.lineWidth = 2.5;
+        c.stroke();
+
+        c.font = Math.round(CS * .38 * q.s) + "px system-ui";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillStyle = "#fff";
+        c.fillText("🌈", px, py + 1);
+      } else {
+        c.fillStyle = EC[q.t];
+        c.beginPath();
+        c.arc(px, py, rd, 0, 7);
+        c.fill();
+        c.fillStyle = "rgba(255,255,255,.3)";
+        c.beginPath();
+        c.arc(px - rd * .3, py - rd * .35, rd * .4, 0, 7);
+        c.fill();
+
+        if (q.sp === "fish") {
+          c.strokeStyle = "#ffffff";
+          c.lineWidth = 2.5;
+          c.beginPath();
+          c.arc(px, py, rd * 1.04, 0, 7);
+          c.stroke();
+        }
+
+        c.font = Math.round(CS * .38 * q.s) + "px system-ui";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillStyle = "#fff";
+        c.fillText(q.sp === "fish" ? "🐟" : EG[q.t], px, py + 2);
+
+        if (q.sp === "fish") {
+          c.font = "bold 12px system-ui";
+          c.fillText(EG[q.t], px + rd * .72, py - rd * .68);
+        }
+      }
+
       if (G.sel && G.sel[0] == r && G.sel[1] == k) {
         c.strokeStyle = "#fff";
         c.lineWidth = 3;
@@ -738,14 +1067,26 @@ function drw() {
       }
     }
   }
-  
+
+  for (const b of G.beams) {
+    c.save();
+    c.globalAlpha = Math.max(0, b.t / .35);
+    c.strokeStyle = b.c;
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(b.x1, b.y1);
+    c.lineTo(b.x2, b.y2);
+    c.stroke();
+    c.restore();
+  }
+
   if (G.kb) {
     c.strokeStyle = "#ffd23b";
     c.lineWidth = 3;
     c.strokeRect(BX + G.cur.c * CS + 1, BY + G.cur.r * CS + 1, CS - 2, CS - 2);
   }
   c.restore();
-  
+
   c.textBaseline = "alphabetic";
   for (const f of G.fx) {
     c.globalAlpha = Math.min(1, f.t * 2);
@@ -755,13 +1096,13 @@ function drw() {
     c.fillText(f.tx, f.x, f.y);
   }
   c.globalAlpha = 1;
-  
+
   for (let j = 0; j < 3; j++) {
     const t = G.tm[j], x = j * 160;
     c.fillStyle = "#0007";
     c.fillRect(x + 4, 752, 152, 46);
     if (!t) continue;
-    dm(c, t.m, x + 28, 778, .85, 0, t.lvl);
+    dm(c, t.m, x + 28, 776, .75, 0, t.lvl);
     const r = t.mt >= 8;
     c.fillStyle = "#fff";
     c.font = "bold 11px system-ui";
